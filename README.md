@@ -2,7 +2,7 @@
 
 My personal site, with two ways to browse it: a fast one-page résumé, and an interactive 3D world of floating islands.
 
-**Live site:** [your-domain-here](https://your-domain-here)
+**Live site:** [here](https://shounit.com)
 
 ![Work mode](docs/work-mode.png)
 
