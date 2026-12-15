@@ -16,6 +16,12 @@ export function toTop(instant: boolean): void {
   else scrollTo({ top: 0, behavior: instant || reduceMotion ? 'auto' : 'smooth' });
 }
 
+/** Smoothly scroll to a position in px (used when a stop is clicked). */
+export function scrollToY(y: number): void {
+  if (lenis) lenis.scrollTo(y, { duration: 1.6 });
+  else scrollTo({ top: y, behavior: reduceMotion ? 'auto' : 'smooth' });
+}
+
 /** No scrolling mid-jump. */
 export function lockScroll(): void {
   if (lenis) lenis.stop(); else document.documentElement.style.overflow = 'hidden';

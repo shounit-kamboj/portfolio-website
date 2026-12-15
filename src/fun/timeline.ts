@@ -20,6 +20,17 @@ export function timeline(n: number): Step[] {
   return steps;
 }
 
+/** Scroll progress (0 to 1) that lands on stop i: a little into its hold, so its panel is showing. */
+export function progressForStop(n: number, i: number): number {
+  const steps = timeline(n), total = steps.reduce((s, t) => s + t.len, 0);
+  let x = 0;
+  for (const t of steps) {
+    if (t.kind === 'hold' && t.i === i) return Math.min(1, (x + t.len * (i === n - 1 ? 0.25 : 0.45)) / total);
+    x += t.len;
+  }
+  return 0;
+}
+
 export function at(steps: Step[], p: number): Position {
   const total = steps.reduce((s, t) => s + t.len, 0);
   let x = p * total;

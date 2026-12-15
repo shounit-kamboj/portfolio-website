@@ -5,9 +5,9 @@ import { buildWorld, islands, islandGroups } from './islands';
 import { buildClouds, driftClouds } from './clouds';
 import { createLifter } from './lifter';
 import { renderPanels } from './panels';
-import { timeline, at, smooth, easeInOutCubic, lerpAngle, trackHeightVh } from './timeline';
+import { timeline, at, smooth, easeInOutCubic, lerpAngle, trackHeightVh, progressForStop } from './timeline';
 import { ISLAND_NAMES, ISLAND_LABELS, hashFor, type IslandName } from './names';
-import { toTop, lockScroll, unlockScroll, reduceMotion } from '../scroll';
+import { toTop, scrollToY, lockScroll, unlockScroll, reduceMotion } from '../scroll';
 
 // Fun mode: everything that runs while the islands are on screen.
 // This file (and Three.js) only downloads the first time someone opens Fun.
@@ -36,6 +36,12 @@ tagsEl.innerHTML = TAG_ORDER.map(n => `<button class="tag" data-tag="${n}">${ISL
 const tags = [...tagsEl.querySelectorAll<HTMLButtonElement>('.tag')];
 tags.forEach(t => t.addEventListener('click', () => goTo(t.dataset.tag as IslandName)));
 
+// One label that appears over whichever stop on this island you hover (display only; click the stop itself)
+const stopTag = document.createElement('span');
+stopTag.className = 'tag stop-tag';
+stopTag.hidden = true;
+tagsEl.appendChild(stopTag);
+
 /* ---------- state ---------- */
 interface Frame { look: THREE.Vector3; h: number; }
 interface Jump { name: IslandName; from: THREE.Vector3; to: THREE.Vector3; t: number; dur: number; hgt: number; f0: Frame; f1: Frame; }
@@ -43,6 +49,8 @@ interface Jump { name: IslandName; from: THREE.Vector3; to: THREE.Vector3; t: nu
 let loc: IslandName = 'cliff';
 let jump: Jump | null = null;
 let trackH: number | null = null;   // set when a one-stop island needs extra scroll for a tall panel
+let hoverStop: number | null = null;   // stop under the pointer on the current island
+let activeStop = -1;                   // stop the lifter is standing at (-1 while walking)
 const cur = { pos: V(0, 0, 0), look: V(0, 0, 0), h: 30 };
 let cw = 0, ch = 0, last = performance.now(), speed = 0, phase = 0, landT = 1;
 const prev = V(0, 0, 0), tmp = V(0, 0, 0), right = V(0, 0, 0), proj = V(0, 0, 0);
@@ -76,6 +84,14 @@ export function goTo(name: IslandName): void {
   lockScroll();
 }
 
+/** Walk to stop i on the current island by scrolling to it. */
+export function goToStop(i: number): void {
+  const n = islands[loc].stops.length;
+  if (jump || n < 2 || i === activeStop) return;
+  const max = track.offsetHeight - innerHeight;
+  scrollToY(Math.round(progressForStop(n, i) * max));
+}
+
 /** Called when the address changes while Fun is already showing (back button, island links). */
 export function show(name: IslandName): void {
   if (name !== loc && !(jump && jump.name === name)) goTo(name);
@@ -97,19 +113,34 @@ export function refreshTheme(): void { applyThemeColors(); }
 
 /* ---------- tap an island in the scene ---------- */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-function pick(e: MouseEvent): IslandName | null {
+interface Picked { island: IslandName; stop: number | null; }
+function pick(e: MouseEvent): Picked | null {
   const r = canvas.getBoundingClientRect();
   ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
   for (const hit of ray.intersectObjects(islandGroups(), true)) {
-    let o: THREE.Object3D | null = hit.object;
-    while (o && !o.userData.island) o = o.parent;
-    if (o) return o.userData.island as IslandName;
+    let o: THREE.Object3D | null = hit.object, stop: number | null = null;
+    while (o && !o.userData.island) { if (stop === null && typeof o.userData.stop === 'number') stop = o.userData.stop; o = o.parent; }
+    if (o) return { island: o.userData.island as IslandName, stop };
   }
   return null;
 }
-canvas.addEventListener('click', e => { const n = pick(e); if (n && n !== loc) goTo(n); });
-canvas.addEventListener('pointermove', e => { const n = pick(e); canvas.style.cursor = n && n !== loc ? 'pointer' : ''; });
+/** A stop on the current island that can be walked to, or null. */
+const stopOnHere = (p: Picked | null) =>
+  p && p.island === loc && p.stop !== null && islands[loc].stops.length > 1 && p.stop !== activeStop ? p.stop : null;
+
+canvas.addEventListener('click', e => {
+  const p = pick(e);
+  if (!p || jump) return;
+  if (p.island !== loc) goTo(p.island);
+  else { const s = stopOnHere(p); if (s !== null) goToStop(s); }
+});
+canvas.addEventListener('pointermove', e => {
+  const p = pick(e);
+  hoverStop = stopOnHere(p);
+  canvas.style.cursor = p && (p.island !== loc || hoverStop !== null) ? 'pointer' : '';
+});
+canvas.addEventListener('pointerleave', () => { hoverStop = null; });
 
 /* ---------- every frame ---------- */
 function tick(now: number): void {
@@ -195,6 +226,18 @@ function tick(now: number): void {
     t.style.top = `${r.top + ((1 - proj.y) / 2) * ch}px`;
     t.hidden = !!jump || n === loc || (n === 'cliff' && loc !== 'contact');
   }
+  activeStop = active;
+  // Stop label: floats over the hovered stop's landmark
+  if (hoverStop !== null && !jump && hoverStop !== activeStop) {
+    const s = islands[loc].labelAt[hoverStop];
+    if (s) {
+      proj.copy(s).project(camera);
+      stopTag.textContent = panels.find(el => el.dataset.island === loc && +el.dataset.stop! === hoverStop)?.getAttribute('aria-label') ?? '';
+      stopTag.style.left = `${r.left + ((proj.x + 1) / 2) * cw}px`;
+      stopTag.style.top = `${r.top + ((1 - proj.y) / 2) * ch}px`;
+      stopTag.hidden = false;
+    }
+  } else stopTag.hidden = true;
   for (const el of panels) el.classList.toggle('on', !jump && el.dataset.island === loc && +el.dataset.stop! === active);
   enroute.classList.toggle('on', !jump && active === -1 && islands[loc].stops.length > 1);
 

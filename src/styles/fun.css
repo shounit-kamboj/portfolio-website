@@ -7,6 +7,7 @@
 .tags { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
 .tag { position: absolute; translate: -50% -100%; pointer-events: auto; font-size: 13px; color: var(--ink); background: var(--paper); border: 1px solid var(--ink); padding: 2px 9px; border-radius: 999px; transition: opacity .6s ease; white-space: nowrap; }
 .tag:hover { background: var(--ink); color: var(--paper); }
+.stop-tag { pointer-events: none; }
 .tag[hidden] { display: block; opacity: 0; pointer-events: none; }
 
 .hint { position: fixed; left: 40px; bottom: 28px; z-index: 3; font-size: 13px; color: var(--soft); transform: translateY(calc(var(--lift, 0px) * -1)); }

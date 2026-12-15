@@ -12,6 +12,8 @@ export interface Island {
   radius: number;
   /** Where the lifter stands at each stop, in world space. Stop 0 is where he lands. */
   stops: THREE.Vector3[];
+  /** Where each stop's hover label sits: just above the top of its landmark. */
+  labelAt: THREE.Vector3[];
   /** Walking paths between consecutive stops. */
   legs: THREE.CatmullRomCurve3[];
 }
@@ -75,7 +77,12 @@ export function buildWorld(): void {
       const a = THREE.MathUtils.degToRad(FIRST_STOP_ANGLE + (360 / n) * i);
       return [ring * Math.cos(a) - PAD_OFFSET.x, ring * Math.sin(a) - PAD_OFFSET.z] as const;
     });
-    c.landmarks.forEach((key, i) => placeLandmark(g, local[i][0], local[i][1], key));
+    const props = c.landmarks.map((key, i) => placeLandmark(g, local[i][0], local[i][1], key, i));
+    g.updateMatrixWorld(true);
+    const labelAt = props.map(pg => {
+      const box = new THREE.Box3().setFromObject(pg);
+      return box.getCenter(new THREE.Vector3()).setY(box.max.y + 0.4);
+    });
     c.trees.angles.forEach((deg, i) => {
       const a = THREE.MathUtils.degToRad(deg), tr = c.trees.r + (radius - c.radius);
       tree(g, tr * Math.cos(a), tr * Math.sin(a), c.trees.sizes[i] ?? 0.9);
@@ -90,7 +97,7 @@ export function buildWorld(): void {
       trail.computeLineDistances();
       scene.add(trail);
     }
-    islands[name] = { name, group: g, radius, stops, legs };
+    islands[name] = { name, group: g, radius, stops, labelAt, legs };
   }
 }
 

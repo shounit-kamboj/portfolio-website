@@ -20,13 +20,17 @@ const leg = (g: THREE.Group, x: number, z: number, h: number, tiltX = 0, tiltZ =
 };
 
 /** A round paved spot with one landmark, for a stop at (sx, sz) on island group g. */
-export function placeLandmark(g: THREE.Group, sx: number, sz: number, key: LandmarkKey): void {
-  g.add(mesh(new THREE.CylinderGeometry(1.7, 1.7, 0.06, 28), M.shade, sx + PAD_OFFSET.x, 0.03, sz + PAD_OFFSET.z));
+export function placeLandmark(g: THREE.Group, sx: number, sz: number, key: LandmarkKey, stop = 0): THREE.Group {
+  const pad = mesh(new THREE.CylinderGeometry(1.7, 1.7, 0.06, 28), M.shade, sx + PAD_OFFSET.x, 0.03, sz + PAD_OFFSET.z);
+  pad.userData.stop = stop;                 // lets a click on the paved spot find its stop
+  g.add(pad);
   const pg = new THREE.Group();
   pg.position.set(sx + PROP_OFFSET.x, 0.06, sz + PROP_OFFSET.z);
   pg.rotation.y = FACE_CAMERA;
+  pg.userData.stop = stop;                  // ...and a click on the landmark itself
   LANDMARKS[key](pg);
   g.add(pg);
+  return pg;
 }
 
 export const LANDMARKS: Record<LandmarkKey, (g: THREE.Group) => void> = {
