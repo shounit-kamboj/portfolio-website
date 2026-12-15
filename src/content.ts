@@ -34,7 +34,7 @@ export const profile = {
   github: GH,
   linkedin: 'https://www.linkedin.com/in/shounit-kamboj-456998261',
   githubLabel: 'github.com/shounit-kamboj',
-  resume: '/resume.pdf',   // put your résumé at public/resume.pdf
+  resume: '/resume.pdf',   // put  résumé at public/resume.pdf
   copyright: '© 2026 Shounit Kamboj',
 };
 
