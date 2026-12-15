@@ -14,7 +14,7 @@ My personal site, with two ways to browse it: a fast one-page résumé, and an i
 
 ![Fun mode overview](docs/fun-mode.png)
 
-![The projects island](docs/fun-projects.png)
+
 
 ## Built with
 
