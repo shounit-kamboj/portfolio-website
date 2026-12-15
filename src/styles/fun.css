@@ -1,0 +1,38 @@
+/* Fun: a fixed canvas with HTML layered on top. The empty .track gives each island its scroll height.
+   --lift slides the scene up at the end of an island to reveal the footer (set by funMode.ts). */
+#stage { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 1; transform: translateY(calc(var(--lift, 0px) * -1)); }
+.track { height: 100vh; }
+
+/* Island labels, positioned every frame from the 3D scene */
+.tags { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
+.tag { position: absolute; translate: -50% -100%; pointer-events: auto; font-size: 13px; color: var(--ink); background: var(--paper); border: 1px solid var(--ink); padding: 2px 9px; border-radius: 999px; transition: opacity .6s ease; white-space: nowrap; }
+.tag:hover { background: var(--ink); color: var(--paper); }
+.tag[hidden] { display: block; opacity: 0; pointer-events: none; }
+
+.hint { position: fixed; left: 40px; bottom: 28px; z-index: 3; font-size: 13px; color: var(--soft); transform: translateY(calc(var(--lift, 0px) * -1)); }
+
+/* Text panels: one per stop, plus the "en route" line while walking */
+.panel { position: fixed; z-index: 4; left: 22px; top: 50%; translate: 0 calc(-50% + 10px); width: min(38ch, 36vw); background: var(--paper); padding: 16px 18px 6px; opacity: 0; pointer-events: none; transition: opacity .7s cubic-bezier(.22, .61, .36, 1), translate .8s cubic-bezier(.22, .61, .36, 1); }
+.panel.on { opacity: 1; translate: 0 -50%; pointer-events: auto; }
+.panel h1, .panel h2 { font-size: 24px; font-weight: 500; margin: 0 0 4px; line-height: 1.3; letter-spacing: -.01em; }
+.panel p { margin: 0 0 12px; }
+.panel .links { display: flex; flex-wrap: wrap; gap: 18px; }
+.panel.enroute p { margin: 0 0 10px; font-size: 20px; color: var(--soft); letter-spacing: -.01em; }
+.go { border-bottom: 1px solid var(--ink); padding-bottom: 1px; }
+.go:hover { color: var(--accent); border-color: var(--accent); }
+
+/* The footer the scene lifts away to reveal */
+.endfoot { position: relative; z-index: 4; background: var(--paper); padding: 0 48px; }
+.endfoot .in { border-top: 1px solid var(--rule); padding: 36px 0 48px; display: flex; justify-content: space-between; align-items: center; gap: 16px 24px; flex-wrap: wrap; font-size: 13px; color: var(--soft); }
+.endfoot nav { display: flex; gap: 24px; flex-wrap: wrap; }
+.endfoot a, .endfoot button { color: var(--soft); }
+.endfoot a:hover, .endfoot button:hover { color: var(--ink); }
+
+@media (max-width: 760px) {
+  #stage { top: calc(var(--header-h, 90px) + 34px); height: calc(60vh - 70px); }
+  .panel { left: 2px; right: 2px; width: auto; top: calc(60vh + 64px); translate: 0 10px; }
+  .panel.on { translate: 0 0; }
+  .hint { left: 20px; bottom: 18px; }
+  .endfoot { padding: 0 16px; }
+  .endfoot .in { padding: 24px 0 32px; }
+}

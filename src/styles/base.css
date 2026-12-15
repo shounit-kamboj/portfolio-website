@@ -1,0 +1,82 @@
+/* Colours for both themes. The 3D scene reads these same variables. */
+:root { --paper: #EEEEE9; --ink: #1E1F22; --soft: #66676B; --rule: #D3D3CE; --accent: #C8102E; color-scheme: light; }
+:root[data-theme=dark] { --paper: #141517; --ink: #E2E1DC; --soft: #8D8E92; --rule: #2E2F33; --accent: #EF4A5F; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.65 "Geist", system-ui, sans-serif; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
+.soft { color: var(--soft); }
+
+/* Only one mode is in the layout at a time */
+body[data-mode=rec] #fun, body[data-mode=fun] #rec { display: none; }
+
+/* Lenis smooth scrolling */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* ── Header (same in both modes) ── */
+.top { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; padding: 26px 48px; font-size: 13px; background: var(--paper); }
+.brand { font-weight: 500; font-size: 30px; }
+.top .right { display: flex; align-items: center; gap: 36px; flex-wrap: wrap; }
+
+/* Work / Fun switch: a small "Mode" label, and the red lifter as the knob */
+.mode-switch { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.mode-label { font-size: 11px; color: var(--soft); line-height: 1; }
+.mode-row { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.mode-word { color: var(--soft); }
+.mode-word[aria-pressed=true] { color: var(--ink); }
+.lifter-switch { position: relative; width: 40px; height: 18px; }
+.lifter-switch .trail { position: absolute; left: 2px; right: 2px; top: 13px; border-top: 1px dashed var(--ink); }
+.lifter-switch .knob { position: absolute; top: 0; left: 2px; display: flex; flex-direction: column; align-items: center; gap: 1px; transition: left 1.1s cubic-bezier(.45, 0, .2, 1); }
+.lifter-switch[aria-checked=true] .knob { left: 30px; }
+.lifter-switch.walking .knob { animation: bob .28s ease-in-out infinite; }
+@keyframes bob { 50% { translate: 0 -2px; } }
+.knob .head { width: 5px; height: 5px; background: var(--accent); }
+.knob .body { width: 8px; height: 8px; background: var(--accent); }
+
+/* Résumé link + GitHub / LinkedIn / email icons */
+.links-group { display: flex; align-items: center; gap: 14px; }
+.social { display: flex; align-items: center; gap: 4px; }
+.social a { display: grid; place-items: center; width: 28px; height: 28px; color: var(--soft); transition: color .3s ease; }
+.social a:hover { color: var(--ink); }
+.social .icon { width: 18px; height: 18px; stroke-width: 1.6; }
+.social-lg { gap: 12px; margin-left: -6px; }
+.social-lg a { width: 36px; height: 36px; }
+.social-lg .icon { width: 24px; height: 24px; }
+
+/* Sun / moon */
+.theme { display: flex; gap: 4px; }
+.theme button { color: var(--soft); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; transition: color .3s ease; }
+.theme button:hover, .theme button[aria-pressed=true] { color: var(--ink); }
+
+/* Island links under the header, Fun only */
+.subnav { position: fixed; left: 0; right: 0; top: var(--header-h, 86px); z-index: 4; padding: 0 48px 10px; background: var(--paper); font-size: 13px; opacity: 0; pointer-events: none; translate: 0 -6px; transition: opacity .3s ease, translate .3s ease; }
+body.fun-on .subnav { opacity: 1; pointer-events: auto; translate: 0 0; transition: opacity .7s ease .55s, translate .7s cubic-bezier(.22, .61, .36, 1) .55s; }
+.subnav nav { display: flex; gap: 24px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.subnav button { color: var(--soft); }
+.subnav button:hover { color: var(--ink); }
+.subnav button[aria-current=true] { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* The page changes in place: Work drifts away and the island fades in */
+#rec { transition: opacity .6s ease, translate .7s cubic-bezier(.22, .61, .36, 1); }
+body.rec-out #rec { opacity: 0; translate: 0 14px; }
+#stage, .tags, .hint, .panels { transition: opacity 1s ease; }
+body.fun-out #stage, body.fun-out .tags, body.fun-out .panels { opacity: 0; }
+body.fun-out .hint { opacity: 0 !important; }
+
+@media (max-width: 760px) {
+  .top { font-size: 12px; padding: 12px 16px; gap: 10px 20px; }
+  .top .right { gap: 14px; }
+  .links-group { gap: 6px; }
+  .social { gap: 0; }
+  .top .pdf { display: none; }
+  .subnav { padding: 0 16px 8px; font-size: 12px; }
+  .subnav nav { gap: 16px; padding-top: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

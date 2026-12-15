@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    .bg { fill: #EEEEE9; } .ink { fill: #1E1F22; }
+    @media (prefers-color-scheme: dark) { .bg { fill: #141517; } .ink { fill: #E2E1DC; } }
+  </style>
+  <rect class="bg" width="64" height="64" rx="12"/>
+  <text class="ink" x="32" y="45" text-anchor="middle" font-family="Geist, Inter, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="38" font-weight="600" letter-spacing="-1">SK</text>
+</svg>

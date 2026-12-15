@@ -1,0 +1,52 @@
+#rec { max-width: 920px; margin: 0 auto; padding: calc(var(--header-h, 86px) + 42px) 32px 48px; display: flex; flex-direction: column; gap: 56px; }
+
+#rec .hero { display: flex; flex-direction: column; gap: 14px; padding-top: 8px; }
+#rec h1 { margin: 0; font-size: 34px; font-weight: 400; line-height: 1.25; letter-spacing: -.015em; max-width: 26ch; }
+#rec .lede { margin: 0; color: var(--soft); font-size: 17px; }
+
+/* One row per section: heading in the first column, content across the other three */
+.row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; padding: 36px 0; font-size: 16px; border-top: 1px solid var(--rule); }
+.row:first-child { border-top-color: var(--ink); }
+.row:last-child { border-bottom: 1px solid var(--ink); }
+.row h2 { margin: 0; font-size: 18px; font-weight: 500; color: var(--ink); letter-spacing: -.01em; }
+.row .body { grid-column: span 3; display: flex; flex-direction: column; gap: 28px; margin: 0; }
+.row .body.tight { gap: 16px; }
+.row .body.flush { gap: 0; }
+.row .body.flush p { margin: 0; }
+.row .body.links { flex-direction: row; flex-wrap: wrap; gap: 24px; }
+.row .strong { font-weight: 500; }
+
+.proj { display: flex; flex-direction: column; gap: 4px; }
+.proj .head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: baseline; }
+.proj h3 { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -.01em; }
+.proj h3 .meta { font-weight: 400; margin-left: 8px; }
+.proj p { margin: 0; }
+.meta { font-size: 14px; color: var(--soft); }
+
+/* Projects: a 2-column grid, each with a small drawing of its island landmark */
+.row .body.projgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 32px; }
+.projgrid .proj .head { flex-direction: column; align-items: flex-start; gap: 0; }
+.proj .drawing { width: 112px; height: 112px; margin: 0 0 6px -10px; }
+.proj .drawing img { width: 100%; height: 100%; object-fit: contain; }
+.proj .drawing .dark { display: none; }
+:root[data-theme=dark] .proj .drawing .light { display: none; }
+:root[data-theme=dark] .proj .drawing .dark { display: block; }
+
+/* Skills stack as a list (the .row .body flex wins); the grid below is used if you drop the "body" class */
+.skills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.skills dd { margin: 0; font-size: 17px; }
+.skills dt { font-size: 14px; color: var(--soft); }
+
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; flex-wrap: wrap; font-size: 13px; color: var(--soft); margin-top: 24px; }
+.foot nav { display: flex; gap: 24px; flex-wrap: wrap; }
+.foot a, .foot button { color: var(--soft); }
+.foot a:hover, .foot button:hover { color: var(--ink); }
+
+@media (max-width: 760px) {
+  #rec { padding: calc(var(--header-h, 90px) + 30px) 20px 40px; gap: 40px; }
+  #rec h1 { font-size: 26px; }
+  .row { grid-template-columns: 1fr; gap: 10px; }
+  .row .body { grid-column: auto; }
+  .skills { grid-template-columns: 1fr; }
+  .row .body.projgrid { grid-template-columns: 1fr; }
+}
